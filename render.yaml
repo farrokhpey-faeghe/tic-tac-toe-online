@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: tic-tac-toe-online
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: CORS_ORIGIN
+        sync: false
+      - key: TRUST_PROXY
+        value: "1"
+      - key: RECONNECT_GRACE_MS
+        value: "60000"
