@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Play real-time online Tic-Tac-Toe with a friend over a shared invitation link." />
+    <meta name="theme-color" content="#07090f" />
+    <title>Tic Tac Toe Online</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307090f'/%3E%3Cpath d='M18 18 L46 46 M46 18 L18 46' stroke='%233ee0c5' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='0' fill='none'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#app">Skip to game</a>
+
+    <div class="backdrop" aria-hidden="true">
+      <span class="orb orb-a"></span>
+      <span class="orb orb-b"></span>
+      <span class="orb orb-c"></span>
+      <span class="grid-fade"></span>
+    </div>
+
+    <div id="connection-banner" class="connection-banner" data-state="connecting" role="status">
+      <span class="connection-dot" aria-hidden="true"></span>
+      <span id="connection-text">Connecting to server</span>
+    </div>
+
+    <main id="app" class="app">
+      <header class="brand">
+        <p class="eyebrow">Live multiplayer</p>
+        <h1>Tic Tac Toe Online</h1>
+        <p class="subtitle">Challenge a friend in real time</p>
+      </header>
+
+      <section id="lobby-view" class="panel view" aria-labelledby="lobby-title">
+        <h2 id="lobby-title" class="visually-hidden">Start or join a match</h2>
+        <button id="create-game-btn" class="btn btn-primary" type="button">Create Game</button>
+        <div class="divider"><span>or join with a code</span></div>
+        <form id="join-form" class="join-form">
+          <label for="room-code-input">Room code</label>
+          <div class="join-row">
+            <input
+              id="room-code-input"
+              name="roomCode"
+              type="text"
+              maxlength="8"
+              minlength="6"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="ABC123"
+              aria-describedby="lobby-error"
+            />
+            <button id="join-game-btn" class="btn btn-secondary" type="submit">Join Game</button>
+          </div>
+        </form>
+        <p id="lobby-error" class="message error" hidden></p>
+      </section>
+
+      <section id="waiting-view" class="panel view" hidden aria-labelledby="waiting-title">
+        <h2 id="waiting-title">Waiting room</h2>
+        <p class="waiting-status">Waiting for another player...</p>
+        <div class="code-block">
+          <p class="label">Room code</p>
+          <p id="waiting-room-code" class="room-code">------</p>
+        </div>
+        <div class="invite-block">
+          <label for="invite-link">Invitation link</label>
+          <div class="invite-row">
+            <input id="invite-link" type="text" readonly />
+            <button id="copy-link-btn" class="btn btn-secondary" type="button">Copy Link</button>
+          </div>
+          <p id="copy-feedback" class="copy-feedback" role="status"></p>
+        </div>
+        <button id="cancel-game-btn" class="btn btn-ghost" type="button">Cancel</button>
+      </section>
+
+      <section id="game-view" class="game-layout view" hidden aria-labelledby="game-title">
+        <h2 id="game-title" class="visually-hidden">Match board</h2>
+
+        <div class="game-meta">
+          <p class="meta-item">Room <strong id="game-room-code">------</strong></p>
+          <p class="meta-item">You are <strong id="your-symbol">—</strong></p>
+          <p class="meta-item">Round <strong id="round-number">1</strong></p>
+          <p id="live-connection" class="meta-item live-pill" data-state="connected">Connected</p>
+        </div>
+
+        <div class="scoreboard" aria-label="Match scoreboard">
+          <article id="player-x-card" class="player-card" data-symbol="X">
+            <p class="player-symbol">X</p>
+            <p id="player-x-label" class="player-name">Player X</p>
+            <p id="score-x" class="player-score">0</p>
+          </article>
+          <article class="player-card draws">
+            <p class="player-symbol muted">Draws</p>
+            <p id="score-draws" class="player-score">0</p>
+          </article>
+          <article id="player-o-card" class="player-card" data-symbol="O">
+            <p class="player-symbol">O</p>
+            <p id="player-o-label" class="player-name">Player O</p>
+            <p id="score-o" class="player-score">0</p>
+          </article>
+        </div>
+
+        <p id="turn-banner" class="turn-banner" data-state="waiting">Waiting for opponent</p>
+
+        <div id="board" class="board" role="group" aria-label="Tic-tac-toe board">
+          <button class="cell" type="button" data-index="0" aria-label="Row 1, column 1, empty"></button>
+          <button class="cell" type="button" data-index="1" aria-label="Row 1, column 2, empty"></button>
+          <button class="cell" type="button" data-index="2" aria-label="Row 1, column 3, empty"></button>
+          <button class="cell" type="button" data-index="3" aria-label="Row 2, column 1, empty"></button>
+          <button class="cell" type="button" data-index="4" aria-label="Row 2, column 2, empty"></button>
+          <button class="cell" type="button" data-index="5" aria-label="Row 2, column 3, empty"></button>
+          <button class="cell" type="button" data-index="6" aria-label="Row 3, column 1, empty"></button>
+          <button class="cell" type="button" data-index="7" aria-label="Row 3, column 2, empty"></button>
+          <button class="cell" type="button" data-index="8" aria-label="Row 3, column 3, empty"></button>
+        </div>
+
+        <p id="result-banner" class="result-banner" hidden></p>
+        <p id="game-error" class="message error" hidden></p>
+
+        <div class="game-actions">
+          <button id="rematch-btn" class="btn btn-primary" type="button" hidden>Play Again</button>
+          <button id="leave-game-btn" class="btn btn-ghost" type="button">Leave Game</button>
+        </div>
+      </section>
+    </main>
+
+    <div id="status-live" class="visually-hidden" role="status" aria-live="polite"></div>
+    <div id="alert-live" class="visually-hidden" role="alert" aria-live="assertive"></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/client.js" defer></script>
+  </body>
+</html>
